@@ -1,0 +1,8 @@
+{
+  "appId": "ru.knigaperemen.app",
+  "appName": "Книга Перемен",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#fdfcfa"
+  }
+}

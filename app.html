@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Книга Перемен</title>
+<meta name="theme-color" content="#b8321f">
+<meta name="description" content="Книга Перемен (И цзин): полный текст 64 гексаграмм, гадание на монетах, костях и тысячелистнике. Работает офлайн.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Книга Перемен">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий, сосредоточенный, как оракул в храме — мало цветов, много воздуха
+   IDEA: лист гадателя с киноварной печатью; гексаграмма строится снизу вверх, как в ритуале
+   PICTURE: живой лоток с монетами/костями и растущая гексаграмма — это и есть главный образ
+   COLOUR and TYPE: киноварь #b8321f (печать), тушь, бронза монет; Noto Serif для заголовков, системный шрифт для текста
+   LAYOUT: шапка-печать, затем рабочая зона броска, результат ниже; на телефоне одна колонка */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfcfa,#121110);--card:light-dark(#ffffff,#1c1a18);--ink:light-dark(#1b1a19,#ece8e1);--mute:light-dark(#6b655d,#a39c92);
+--line:light-dark(#e7e2da,#2e2b27);--red:light-dark(#b8321f,#e2553b);--redbg:#b8321f;--bronze:#a8823a;--chg:light-dark(#b8321f,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"Noto Serif",Georgia,"Times New Roman",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{background:var(--redbg);color:#fff;padding:14px max(4vw,16px) 0}
+.brand{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+.seal{width:40px;height:40px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font:700 22px/1 "Noto Serif",serif}
+.brand h1{font-size:20px;margin:0;line-height:1.1}.brand small{display:block;font:13px system-ui;opacity:.85}
+nav{display:flex;gap:4px;max-width:1100px;margin:10px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;opacity:.85;white-space:nowrap;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.view{display:none}.view.on{display:block}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
+label.lab{display:block;font-weight:600;margin:0 0 6px}
+textarea{width:100%;min-height:72px;font-family:inherit;font-size:16px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;min-height:44px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tray{display:flex;gap:14px;justify-content:center;min-height:118px;align-items:center;flex-wrap:wrap}
+.coin{width:78px;height:78px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#e8c879,#a8823a 60%,#6d5220);box-shadow:inset 0 0 0 4px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.25);display:grid;place-items:center;color:#4a360f;font:700 14px/1 "Noto Serif",serif}
+.coin::after{content:"";width:20px;height:20px;background:var(--card);border:3px solid #6d5220;position:absolute}
+.coin .c{position:absolute;font-size:15px}.coin .t{top:7px}.coin .b{bottom:7px}.coin .l{left:9px}.coin .r{right:9px}
+.coin.tails{background:radial-gradient(circle at 35% 30%,#d8bd7f,#8f7238 60%,#5a4419)}
+.coin.tails .c{display:none}
+.coin.tails::before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed rgba(60,40,10,.45)}
+.die{width:64px;height:64px;border-radius:12px;background:light-dark(#fff,#f2efe9);border:1px solid #cfc8bd;box-shadow:0 4px 10px rgba(0,0,0,.2);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px}
+.die i{width:12px;height:12px;border-radius:50%;background:#222;place-self:center}
+.die i.o{visibility:hidden}.die.odd i{background:var(--redbg)}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.unit{display:flex;flex-direction:column;align-items:center}
+.spin{animation:spin .55s ease-out}
+@keyframes spin{0%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(540deg) translateY(-28px)}100%{transform:rotateY(1080deg) translateY(0)}}
+.roll{animation:roll .55s ease-out}
+@keyframes roll{0%{transform:rotate(0) translate(0)}30%{transform:rotate(200deg) translate(10px,-24px)}70%{transform:rotate(330deg) translate(-6px,4px)}100%{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin,.roll,.grow{animation:none!important}}
+.stalks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pass{border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;min-width:86px}
+.pass b{display:block;font:700 22px/1.1 "Noto Serif",serif;color:var(--red)}
+.big{background:var(--red);color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:18px;font-weight:600;min-height:52px;width:100%;max-width:360px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px}
+.manual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:420px}
+.manual button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;min-height:56px;font-size:14px;line-height:1.25}
+.manual b{display:block;font-size:18px}
+/* гексаграмма */
+.hx{display:flex;flex-direction:column-reverse;gap:9px;width:150px}
+.hx.sm{width:46px;gap:4px}.hx.md{width:96px;gap:6px}
+.ln{height:16px;display:flex;justify-content:space-between;position:relative}
+.hx.sm .ln{height:5px}.hx.md .ln{height:10px}
+.ln span{background:var(--ink);border-radius:2px;flex:1}
+.ln.yin span:first-child{margin-right:12%}.ln.yin span:last-child{margin-left:12%}
+.ln.yang span:last-child{display:none}
+.ln.ch span{background:var(--chg)}
+.ln.ch::after{position:absolute;left:100%;margin-left:10px;top:50%;transform:translateY(-50%);color:var(--chg);font-weight:700;font-size:16px}
+.ln.ch.yang::after{content:"○"}.ln.ch.yin::after{content:"×"}
+.hx.sm .ln.ch::after,.hx.md .ln.ch::after{display:none}
+.ln.empty span{background:transparent;border:1px dashed var(--line)}.ln.empty span:last-child{display:none}
+.grow{animation:grow .35s ease-out}
+@keyframes grow{from{opacity:0;transform:scaleX(.3)}to{opacity:1;transform:none}}
+.buildrow{display:flex;gap:16px;align-items:center}
+.vals{display:flex;flex-direction:column-reverse;gap:9px;font-size:13px;color:var(--mute);width:22px;text-align:right}
+.vals div{height:16px;line-height:16px}
+/* результат */
+.res{margin-top:28px}
+.pair{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
+.hcard{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;gap:18px;align-items:center}
+.hcard .num{font:700 15px/1 system-ui;color:var(--red)}
+.hcard h2{font-size:clamp(24px,4vw,32px);line-height:1.05;margin:4px 0 6px;text-wrap:balance}
+.hcard .zh{font:400 30px/1 "Noto Serif",serif;color:var(--mute)}
+.tri{font-size:13px;color:var(--mute)}
+.arrow{align-self:center;font-size:26px;color:var(--mute)}
+.qbox{border-left:4px solid var(--red);padding:6px 0 6px 14px;margin:0 0 18px;font-style:italic}
+.meta{color:var(--mute);font-size:14px;margin:0 0 6px}
+.guide{background:light-dark(#fbeeea,#2a1814);border-radius:14px;padding:14px 16px;margin:18px 0}
+.guide b{color:var(--red)}
+.txt h3{font-size:20px;margin:26px 0 8px}
+.blk{margin:0 0 14px}
+.blk .k{font-size:13px;color:var(--mute);font-weight:600}
+.blk p{margin:2px 0 0;max-width:70ch}
+.lnt{border-top:1px solid var(--line);padding:12px 0}
+.lnt .k{font-weight:600}
+.lnt.main{background:light-dark(#fbeeea,#2a1814);border-radius:12px;padding:12px 14px;border:0;margin:6px 0}
+.lnt .adv{color:var(--mute)}
+.tag{display:inline-block;background:var(--red);color:#fff;border-radius:6px;font-size:12px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+/* книга */
+.search{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gi{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:72px}
+.gi b{display:block;font:600 15px/1.2 "Noto Serif",serif;overflow-wrap:anywhere;hyphens:auto}.gi small{color:var(--mute)}
+.back{margin-bottom:14px}#bookDetail .pair{margin-bottom:18px}
+/* журнал */
+.je{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.je .q{font-weight:600;overflow-wrap:anywhere}.je .d{color:var(--mute);font-size:13px}
+.je button.open{flex:1;display:flex;gap:14px;align-items:center;background:none;border:0;text-align:left;padding:0}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.note{width:100%;min-height:70px;margin-top:6px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+td.r{text-align:right;white-space:nowrap}
+.help p,.help li{max-width:70ch}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:600px){.arrow{display:none}.brand small{font-size:12px}table{font-size:13px}.hcard{padding:14px;gap:14px}.hx{width:130px}.coin{width:68px;height:68px}.die{width:56px;height:56px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="seal">易</div><div><h1>Книга Перемен</h1><small>И цзин · полный текст 64 гексаграмм · работает без интернета</small></div></div>
+  <nav id="nav"><a href="#cast" data-v="cast">Гадание</a><a href="#book" data-v="book">Книга</a><a href="#journal" data-v="journal">Журнал</a><a href="#help" data-v="help">Как гадать</a></nav>
+</header>
+<main>
+<section class="view" id="v-cast">
+  <div class="panel">
+    <div>
+      <label class="lab" for="q">Ваш вопрос</label>
+      <textarea id="q" placeholder="Например: Как мне лучше поступить с новым предложением о работе?"></textarea>
+      <p class="hint">Сформулируйте один вопрос и сосредоточьтесь на нём. Книга лучше отвечает на «как» и «что», чем на «да или нет».</p>
+      <div class="seg" id="method" role="group" aria-label="Способ">
+        <button data-m="coins" class="on">Монеты</button><button data-m="dice">Кости</button><button data-m="yarrow">Тысячелистник</button><button data-m="manual">Свои монеты</button>
+      </div>
+      <div class="seg" id="speed" role="group" aria-label="Темп">
+        <button data-s="all" class="on">Весь расклад сразу</button><button data-s="one">По одной черте</button>
+      </div>
+      <p class="hint" id="mhint"></p>
+    </div>
+    <div class="stage">
+      <div class="tray" id="tray"></div>
+      <div class="buildrow"><div class="vals" id="vals"></div><div class="hx" id="build"></div></div>
+      <div id="ctrl" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"></div>
+    </div>
+  </div>
+  <div class="res" id="res"></div>
+</section>
+
+<section class="view" id="v-book">
+  <div id="bookList">
+    <input class="search" id="search" type="search" placeholder="Поиск: номер, название, слово из текста…">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div id="bookDetail" hidden></div>
+</section>
+
+<section class="view" id="v-journal"><div id="jlist"></div></section>
+
+<section class="view help" id="v-help">
+  <h2>Как гадать</h2>
+  <p>Каждая гексаграмма строится снизу вверх из шести черт. Каждая черта получает число: <b>6</b> — старая инь (меняется в ян, ×), <b>7</b> — молодой ян, <b>8</b> — молодая инь, <b>9</b> — старый ян (меняется в инь, ○). Изменяющиеся черты дают вторую гексаграмму — направление, куда развивается ситуация.</p>
+  <h3>Способы</h3>
+  <table class="stack"><thead><tr><th>Способ</th><th>Как получается черта</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead><tbody>
+  <tr><td>Монеты</td><td>3 монеты: орёл = 3, решка = 2, сумма</td><td class="r">1/8</td><td class="r">3/8</td><td class="r">3/8</td><td class="r">1/8</td></tr>
+  <tr><td>Кости</td><td>3 кубика: нечёт = 3, чёт = 2, сумма</td><td class="r">1/8</td><td class="r">3/8</td><td class="r">3/8</td><td class="r">1/8</td></tr>
+  <tr><td>Тысячелистник</td><td>Честная симуляция 49 стеблей: три деления, остаток по четыре</td><td class="r">≈1/16</td><td class="r">≈5/16</td><td class="r">≈7/16</td><td class="r">≈3/16</td></tr>
+  <tr><td>Свои монеты</td><td>Бросаете настоящие монеты и отмечаете число орлов</td><td class="r">1/8</td><td class="r">3/8</td><td class="r">3/8</td><td class="r">1/8</td></tr>
+  </tbody></table>
+  <p class="hint">Тысячелистник — древнейший способ; он реже даёт изменение инь в ян, чем наоборот. Случайность берётся из криптографического генератора устройства.</p>
+  <h3>Какие черты читать</h3>
+  <p>Классическое правило Чжу Си (XII в.) — приложение отмечает главный текст автоматически:</p>
+  <ul>
+  <li>Нет изменяющихся черт — Решение первой гексаграммы.</li>
+  <li>Одна — текст этой черты.</li>
+  <li>Две — обе, главная — верхняя.</li>
+  <li>Три — Решения обеих гексаграмм, первая — главная.</li>
+  <li>Четыре — две неизменные черты второй гексаграммы, главная — нижняя.</li>
+  <li>Пять — единственная неизменная черта второй гексаграммы.</li>
+  <li>Шесть — Решение второй гексаграммы (для 1 и 2 — особый текст «все девятки/шестёрки»).</li>
+  </ul>
+  <h3>О тексте</h3>
+  <p>В приложении собственный перевод древнего канона «Чжоу и»: Решение (гуа цы), Образ (сян) и тексты шести черт (яо цы) для всех 64 гексаграмм, плюс краткие пояснения к каждой черте и общий смысл. Переводы Щуцкого, Вильгельма и других авторов защищены правами и сюда не включены.</p>
+  <h3>Офлайн</h3>
+  <p>Весь текст и вся логика лежат внутри одного файла: после открытия интернет не нужен. Журнал хранится только в этом браузере на этом устройстве.</p>
+  <h3>Триграммы</h3>
+  <div id="trigs"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const H=[];
+/*DATA*/
+</script>
+<script>
+{
+const TRI=[[1,1,1],[1,1,0],[1,0,1],[1,0,0],[0,1,1],[0,1,0],[0,0,1],[0,0,0]];
+const TN=['Цянь · Небо','Дуй · Водоём','Ли · Огонь','Чжэнь · Гром','Сюнь · Ветер','Кань · Вода','Гэнь · Гора','Кунь · Земля'];
+const TS=['☰','☱','☲','☳','☴','☵','☶','☷'];
+const TQ=['творчество, сила','радость, открытость','ясность, привязанность','возбуждение, движение','мягкое проникновение','опасность, глубина','остановка, покой','восприимчивость, исполнение'];
+const BY={};H.forEach(h=>{h.bits=TRI[h.lo].concat(TRI[h.up]);BY[h.bits.join('')]=h});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POS=['Начальная','Вторая','Третья','Четвёртая','Пятая','Верхняя'];
+const lname=(i,yang)=>POS[i]+' '+(yang?'девятка':'шестёрка');
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+
+function hxHTML(bits,chg,size){
+  return `<div class="hx ${size||''}">`+bits.map((b,i)=>`<div class="ln ${b?'yang':'yin'} ${chg&&chg[i]?'ch':''}"><span></span><span></span></div>`).join('')+'</div>';
+}
+
+/* ---------- методы ---------- */
+let method=store.get('ic.method','coins'),speed=store.get('ic.speed','all'),vals=[],busy=false;
+const MH={coins:'Три монеты на каждую черту: орёл = 3, решка = 2.',dice:'Три кубика на каждую черту: нечётное = 3 (ян), чётное = 2 (инь).',yarrow:'Симуляция 49 стеблей тысячелистника — самый древний и медленный способ.',manual:'Бросайте свои монеты 6 раз и отмечайте, сколько выпало орлов. Начинайте с нижней черты.'};
+function castCoins(){const f=[0,0,0].map(()=>rnd(2));return {v:f.reduce((s,x)=>s+(x?3:2),0),f}}
+function castDice(){const f=[0,0,0].map(()=>1+rnd(6));return {v:f.reduce((s,x)=>s+(x%2?3:2),0),f}}
+function castYarrow(){let n=49;const p=[];for(let i=0;i<3;i++){const left=1+rnd(n-1);let right=n-left-1;const rl=left%4||4,rr=right%4||4;const rem=1+rl+rr;p.push(rem);n-=rem}return {v:n/4,f:p}}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function coinHTML(h,anim){return `<div class="unit"><div class="coin ${h?'':'tails'} ${anim?'spin':''}"><span class="c t">開</span><span class="c b">元</span><span class="c r">通</span><span class="c l">寶</span></div><div class="cap">${h?'орёл · 3':'решка · 2'}</div></div>`}
+function dieHTML(n,anim){let s='';for(let i=0;i<9;i++)s+=`<i class="${PIPS[n].includes(i)?'':'o'}"></i>`;return `<div class="unit"><div class="die ${n%2?'odd':''} ${anim?'roll':''}">${s}</div><div class="cap">${n} · ${n%2?'ян 3':'инь 2'}</div></div>`}
+function stalkHTML(p){const lb=['1-е деление','2-е деление','3-е деление'];return '<div class="stalks">'+p.map((x,i)=>`<div class="pass"><b>${x}</b><small>${lb[i]}</small></div>`).join('')+`<div class="pass"><b>${(49-p.reduce((a,b)=>a+b,0))}</b><small>осталось → ÷4</small></div></div>`}
+function trayShow(r,anim){
+  const t=$('#tray');
+  if(!r){t.innerHTML=method==='coins'?[1,0,1].map(x=>coinHTML(x)).join(''):method==='dice'?[3,4,5].map(x=>dieHTML(x)).join(''):method==='yarrow'?'<div class="cap" style="font-size:15px">49 стеблей ждут деления</div>':'<div class="cap" style="font-size:15px">Бросьте свои три монеты</div>';return}
+  if(method==='coins')t.innerHTML=r.f.map(x=>coinHTML(x,anim)).join('');
+  else if(method==='dice')t.innerHTML=r.f.map(x=>dieHTML(x,anim)).join('');
+  else if(method==='yarrow')t.innerHTML=stalkHTML(r.f);
+  else t.innerHTML=`<div class="cap" style="font-size:15px">Черта ${vals.length}: ${r.v}</div>`;
+}
+function drawBuild(){
+  let h='',v='';
+  for(let i=0;i<6;i++){
+    const x=vals[i];
+    if(x==null){h+='<div class="ln empty"><span></span><span></span></div>';v+='<div></div>'}
+    else{h+=`<div class="ln ${x%2?'yang':'yin'} ${x===6||x===9?'ch':''} ${i===vals.length-1?'grow':''}"><span></span><span></span></div>`;v+=`<div>${x}</div>`}
+  }
+  $('#build').innerHTML=h;$('#vals').innerHTML=v;
+}
+function drawCtrl(){
+  const c=$('#ctrl');
+  if(vals.length===6){c.innerHTML='<button class="big" id="again">Новый вопрос</button>';$('#again').onclick=resetCast;return}
+  if(method==='manual'){
+    c.innerHTML=`<div class="hint" style="margin:0">Черта ${vals.length+1} из 6 — сколько орлов?</div><div class="manual">${[[0,6,'старая инь'],[1,7,'ян'],[2,8,'инь'],[3,9,'старый ян']].map(([h,v,t])=>`<button data-v="${v}"><b>${h}</b>орл. · ${v}<br><small>${t}</small></button>`).join('')}</div>`+(vals.length?'<button class="ghost" id="undo">Отменить последнюю</button>':'');
+    c.querySelectorAll('.manual button').forEach(b=>b.onclick=()=>{addVal({v:+b.dataset.v,f:[]})});
+    const u=$('#undo');if(u)u.onclick=()=>{vals.pop();drawBuild();drawCtrl()};
+    return;
+  }
+  const lbl=speed==='all'?(method==='dice'?'Бросить кости':method==='yarrow'?'Разделить стебли':'Бросить монеты'):`Черта ${vals.length+1} из 6`;
+  c.innerHTML=`<button class="big" id="go">${lbl}</button>`+(vals.length&&speed==='one'?'<button class="ghost" id="rs">Начать заново</button>':'');
+  $('#go').onclick=throwIt;const r=$('#rs');if(r)r.onclick=resetCast;
+}
+function addVal(r){vals.push(r.v);trayShow(r,false);drawBuild();if(vals.length===6)finish();drawCtrl()}
+const castOne=()=>method==='dice'?castDice():method==='yarrow'?castYarrow():castCoins();
+async function throwIt(){
+  if(busy)return;busy=true;$('#go').disabled=true;
+  const n=speed==='all'?6-vals.length:1;
+  for(let k=0;k<n;k++){
+    const r=castOne();vals.push(r.v);
+    trayShow(r,true);drawBuild();
+    await sleep(speed==='all'?(method==='yarrow'?260:420):600);
+  }
+  busy=false;
+  if(vals.length===6)finish();
+  drawCtrl();
+}
+function resetCast(){vals=[];$('#res').innerHTML='';trayShow(null);drawBuild();drawCtrl();window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+function setMethod(m){method=m;store.set('ic.method',m);document.querySelectorAll('#method button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#speed').style.display=m==='manual'?'none':'';$('#mhint').textContent=MH[m];if(!vals.length||vals.length===6)resetCast();else{trayShow(null);drawCtrl()}}
+function setSpeed(s){speed=s;store.set('ic.speed',s);document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));drawCtrl()}
+document.querySelectorAll('#method button').forEach(b=>b.onclick=()=>setMethod(b.dataset.m));
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>setSpeed(b.dataset.s));
+const qEl=$('#q');qEl.value=store.get('ic.draft','');qEl.oninput=()=>store.set('ic.draft',qEl.value);
+
+/* ---------- расклад ---------- */
+const MN={coins:'монеты',dice:'кости',yarrow:'тысячелистник',manual:'свои монеты'};
+function analyze(v){
+  const bits=v.map(x=>x%2),chg=v.map(x=>x===6||x===9),bits2=bits.map((b,i)=>chg[i]?1-b:b);
+  const a=BY[bits.join('')],b=BY[bits2.join('')],idx=chg.map((c,i)=>c?i:-1).filter(i=>i>=0),un=chg.map((c,i)=>c?-1:i).filter(i=>i>=0);
+  const k=idx.length;let g,main=null;
+  if(k===0)g=`Изменяющихся черт нет — ситуация устойчива. Главное — <b>Решение</b> гексаграммы ${a.n}.`;
+  else if(k===1){main={h:'a',i:idx[0]};g=`Одна изменяющаяся черта — главный ответ в ней: <b>${lname(idx[0],bits[idx[0]])}</b>.`}
+  else if(k===2){main={h:'a',i:idx[1]};g=`Две изменяющиеся черты — читайте обе, главная верхняя: <b>${lname(idx[1],bits[idx[1]])}</b>.`}
+  else if(k===3)g=`Три изменяющиеся черты — главное в <b>Решениях</b> обеих гексаграмм; первая описывает нынешнее, вторая — куда всё идёт.`;
+  else if(k===4){main={h:'b',i:un[0]};g=`Четыре изменяющиеся черты — смотрите неизменные черты второй гексаграммы, главная нижняя: <b>${lname(un[0],bits2[un[0]])}</b> гексаграммы ${b.n}.`}
+  else if(k===5){main={h:'b',i:un[0]};g=`Пять изменяющихся черт — главная единственная неизменная черта второй гексаграммы: <b>${lname(un[0],bits2[un[0]])}</b> гексаграммы ${b.n}.`}
+  else g=a.u?`Все шесть черт изменяются — читайте особый текст гексаграммы ${a.n} и Решение гексаграммы ${b.n}.`:`Все шесть черт изменяются — главное в <b>Решении</b> гексаграммы ${b.n}.`;
+  return {a,b,bits,bits2,chg,idx,un,k,g,main};
+}
+function hcard(h,bits,chg,label){
+  return `<div class="hcard">${hxHTML(bits,chg,'md')}<div><div class="num">${label} · №${h.n}</div><h2>${h.ru}</h2><div class="zh">${h.zh} <span class="tri">${h.py}</span></div><div class="tri">${TS[h.up]} ${TN[h.up]} над ${TS[h.lo]} ${TN[h.lo]}</div></div></div>`;
+}
+function lineBlock(h,i,isMain,bits){
+  const [t,adv]=h.l[i].split(' → ');
+  return `<div class="lnt ${isMain?'main':''}"><div class="k">${lname(i,bits[i])}${isMain?'<span class="tag">главное</span>':''}</div><div>${t}</div>${adv?`<div class="adv">${adv}</div>`:''}</div>`;
+}
+function hexBody(h,opt){
+  opt=opt||{};
+  let s=`<div class="blk"><div class="k">Решение</div><p class="serif">${h.j}</p></div><div class="blk"><div class="k">Образ</div><p>${h.im}</p></div><div class="blk"><div class="k">Смысл</div><p>${h.m}</p></div>`;
+  return s;
+}
+function readingHTML(r){
+  const A=analyze(r.v),{a,b}=A;
+  const d=new Date(r.t);
+  let s='';
+  if(r.q)s+=`<div class="qbox">${esc(r.q)}</div>`;
+  s+=`<p class="meta">${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}, ${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})} · ${MN[r.m]||''} · черты снизу вверх: ${r.v.join(' ')}</p>`;
+  s+='<div class="pair">'+hcard(a,A.bits,A.chg,'Сейчас')+(A.k?'<div class="arrow" aria-hidden="true">→</div>'+hcard(b,A.bits2,null,'Развитие'):'')+'</div>';
+  s+=`<div class="guide">${A.g}</div>`;
+  s+=`<div class="txt"><h3>${a.n}. ${a.ru}</h3>`+hexBody(a);
+  if(A.k&&A.k<6||A.k===6){
+    if(A.idx.length){s+=`<h3>Изменяющиеся черты</h3>`;A.idx.forEach(i=>{s+=lineBlock(a,i,A.main&&A.main.h==='a'&&A.main.i===i,A.bits)})}
+    if(A.k===6&&a.u){const [t,adv]=a.u.split(' → ');s+=`<div class="lnt main"><div class="k">Все черты изменяются<span class="tag">главное</span></div><div>${t}</div><div class="adv">${adv}</div></div>`}
+  }
+  if(A.k){
+    s+=`<h3>${b.n}. ${b.ru} — куда ведёт</h3>`+hexBody(b);
+    if(A.main&&A.main.h==='b'){s+=`<h3>Неизменные черты гексаграммы ${b.n}</h3>`;A.un.forEach(i=>{s+=lineBlock(b,i,A.main.i===i,A.bits2)})}
+  }
+  s+='</div>';
+  return s;
+}
+function finish(){
+  const r={id:Date.now().toString(36)+rnd(1e6).toString(36),t:Date.now(),q:qEl.value.trim(),m:method,v:vals.slice(),note:''};
+  const J=store.get('ic.journal',[]);J.unshift(r);store.set('ic.journal',J.slice(0,500));
+  store.set('ic.draft','');
+  showResult(r,$('#res'));
+  setTimeout(()=>{$('#res').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})},RM?0:250);
+}
+function plain(r){
+  const A=analyze(r.v),{a,b}=A;let t=`Книга Перемен — ${new Date(r.t).toLocaleString('ru-RU')}\n`;
+  if(r.q)t+=`Вопрос: ${r.q}\n`;
+  t+=`\n${a.n}. ${a.ru} (${a.zh})`+(A.k?` → ${b.n}. ${b.ru} (${b.zh})`:'')+`\nЧерты снизу вверх: ${r.v.join(' ')}\n\n${A.g.replace(/<[^>]+>/g,'')}\n\nРешение: ${a.j}\nОбраз: ${a.im}\nСмысл: ${a.m}\n`;
+  A.idx.forEach(i=>{t+=`\n${lname(i,A.bits[i])}: ${a.l[i]}`});
+  if(A.k)t+=`\n\n${b.n}. ${b.ru}\nРешение: ${b.j}\nСмысл: ${b.m}\n`;
+  if(r.note)t+=`\nЗаметка: ${r.note}\n`;
+  return t;
+}
+function showResult(r,el){
+  el.innerHTML=readingHTML(r)+`<div class="actions"><button class="ghost" data-a="copy">Скопировать расклад</button><button class="ghost" data-a="new">Новый вопрос</button></div><label class="lab" for="note-${r.id}">Заметка к раскладу</label><textarea class="note" id="note-${r.id}" placeholder="Что вы поняли? Как это отозвалось?">${esc(r.note||'')}</textarea>`;
+  el.querySelector('[data-a=copy]').onclick=async()=>{const t=plain(r);try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не удалось скопировать')}ta.remove()}};
+  el.querySelector('[data-a=new]').onclick=()=>{location.hash='#cast';resetCast();qEl.value='';qEl.focus()};
+  const n=el.querySelector('.note');n.oninput=()=>{r.note=n.value;const J=store.get('ic.journal',[]);const e=J.find(x=>x.id===r.id);if(e){e.note=n.value;store.set('ic.journal',J)}};
+}
+
+/* ---------- книга ---------- */
+function drawGrid(){
+  const q=$('#search').value.trim().toLowerCase();
+  const list=H.filter(h=>!q||String(h.n)===q||(h.ru+' '+h.py+' '+h.zh+' '+h.j+' '+h.im+' '+h.m+' '+h.l.join(' ')).toLowerCase().includes(q));
+  $('#grid').innerHTML=list.length?list.map(h=>`<button class="gi" data-n="${h.n}">${hxHTML(h.bits,null,'sm')}<span><small>${h.n} · ${h.zh}</small><b>${h.ru}</b></span></button>`).join(''):'<div class="empty">Ничего не найдено</div>';
+}
+$('#search').oninput=drawGrid;
+$('#grid').onclick=e=>{const b=e.target.closest('.gi');if(b)location.hash='#hex-'+b.dataset.n};
+function showHex(n){
+  const h=H[n-1];if(!h)return;
+  $('#bookList').hidden=true;const d=$('#bookDetail');d.hidden=false;
+  d.innerHTML=`<button class="ghost back" id="bk">← Все гексаграммы</button><div class="pair">${hcard(h,h.bits,null,'Гексаграмма')}</div><div class="txt">${hexBody(h)}<h3>Черты</h3>${h.l.map((_,i)=>lineBlock(h,i,false,h.bits)).join('')}${h.u?`<div class="lnt"><div class="k">${h.n===1?'Все девятки':'Все шестёрки'}</div><div>${h.u.split(' → ')[0]}</div><div class="adv">${h.u.split(' → ')[1]}</div></div>`:''}</div><div class="actions">${n>1?`<a class="ghost" href="#hex-${n-1}" style="text-decoration:none">← ${n-1}. ${H[n-2].ru}</a>`:''}${n<64?`<a class="ghost" href="#hex-${n+1}" style="text-decoration:none">${n+1}. ${H[n].ru} →</a>`:''}</div>`;
+  $('#bk').onclick=()=>location.hash='#book';
+}
+
+/* ---------- журнал ---------- */
+function drawJournal(){
+  const J=store.get('ic.journal',[]),el=$('#jlist');
+  if(!J.length){el.innerHTML='<div class="empty">Здесь появятся ваши расклады. Они хранятся только на этом устройстве.</div>';return}
+  el.innerHTML=`<p class="meta">${J.length} ${J.length%10===1&&J.length%100!==11?'расклад':(J.length%10>=2&&J.length%10<=4&&(J.length%100<12||J.length%100>14)?'расклада':'раскладов')}</p>`+J.map(r=>{const A=analyze(r.v);return `<div class="je"><button class="open" data-id="${esc(r.id)}">${hxHTML(A.bits,A.chg,'sm')}<span><span class="q">${r.q?esc(r.q):'Без вопроса'}</span><br><span class="d">${new Date(r.t).toLocaleDateString('ru-RU')} · ${A.a.n}. ${A.a.ru}${A.k?' → '+A.b.n+'. '+A.b.ru:''}</span></span></button><button class="ghost" data-del="${esc(r.id)}" aria-label="Удалить">✕</button></div>`}).join('');
+}
+$('#jlist').onclick=e=>{
+  const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
+  if(d){const btn=d;if(btn.dataset.sure){const J=store.get('ic.journal',[]).filter(x=>x.id!==btn.dataset.del);store.set('ic.journal',J);drawJournal();toast('Удалено')}else{btn.dataset.sure=1;btn.textContent='Удалить?';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent='✕'}},2500)}return}
+  if(o){const r=store.get('ic.journal',[]).find(x=>x.id===o.dataset.id);if(r){const el=$('#jlist');el.innerHTML='<button class="ghost back" id="jb">← Журнал</button><div id="jr"></div>';showResult(r,$('#jr'));$('#jb').onclick=drawJournal;window.scrollTo(0,0)}}
+};
+
+/* ---------- триграммы ---------- */
+$('#trigs').innerHTML='<table class="stack"><thead><tr><th>Знак</th><th>Название</th><th>Качество</th></tr></thead><tbody>'+TRI.map((t,i)=>`<tr><td style="font-size:26px">${TS[i]}</td><td>${TN[i]}</td><td>${TQ[i]}</td></tr>`).join('')+'</tbody></table>';
+
+/* ---------- маршрут ---------- */
+function route(){
+  const h=location.hash.slice(1)||'cast';let v=h;
+  if(h.startsWith('hex-'))v='book';
+  if(!['cast','book','journal','help'].includes(v))v='cast';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='book'){if(h.startsWith('hex-')){showHex(+h.slice(4));window.scrollTo(0,0)}else{$('#bookDetail').hidden=true;$('#bookList').hidden=false;drawGrid()}}
+  if(v==='journal')drawJournal();
+}
+addEventListener('hashchange',route);
+setMethod(method);setSpeed(speed);route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
